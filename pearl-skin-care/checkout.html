@@ -43,7 +43,7 @@
     </div>
 
   </main>
-   <script>
+  <script>
     document.addEventListener("DOMContentLoaded", () => {
       const user = JSON.parse(localStorage.getItem("currentUser"));
       if (!user) {
@@ -107,7 +107,8 @@ document.getElementById("payWithPaystack").addEventListener("click", function ()
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const handler = PaystackPop.setup({
-    key: 'pk_live_f9ff1f3fa32e516015254b81dcee81c3925f5225', // Replace with your public key
+    // key: 'pk_live_f9ff1f3fa32e516015254b81dcee81c3925f5225', // Replace with your public key
+    key: 'pk_test_0ed65a8011643dd303600706cb990c9ba067f199',
     email: email,
     amount: total * 100,
     currency: 'NGN',
