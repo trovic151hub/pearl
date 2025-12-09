@@ -152,19 +152,39 @@
   <script>
   // ===== Firebase Config =====
   const firebaseConfig = {
-    apiKey: "AIzaSyAw3H8R1hlnURjF3Nw66uLIHLRm60ZOfB0",
-    authDomain: "e-commerce-project-9d5fc.firebaseapp.com",
-    projectId: "e-commerce-project-9d5fc",
-    storageBucket: "e-commerce-project-9d5fc.appspot.com",
-    messagingSenderId: "170026324556",
-    appId: "1:170026324556:web:cdae7d84eab13eecd21ae9"
+    apiKey: "AIzaSyDdTPmpaIPWSDWOmR-fXgvAb7hoxZUawcc",
+    authDomain: "e-commerce-39c74.firebaseapp.com",
+    projectId: "e-commerce-39c74",
+    storageBucket: "e-commerce-39c74.firebasestorage.app",
+    messagingSenderId: "863375033754",
+    appId: "1:863375033754:web:7ba248c8dbb1566c83e623"
   };
+  
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
   // ===== State =====
   let dailyChart, monthlyChart, statusChart, paymentChart, ordersSnapshotUnsub=null;
   let productsDisplayLimit=5, customersDisplayLimit=5, lastProductsArr=[], lastCustomersArr=[];
+
+  let isAdmin = false;
+
+firebase.auth().onAuthStateChanged(async user => {
+  if (user) {
+    const adminDoc = await db.collection('admins').doc(user.uid).get();
+    isAdmin = adminDoc.exists;
+    window.isAdmin = isAdmin; // optional if you want global access
+
+    if (isAdmin) {
+      loadAllAnalytics();   // only load analytics if admin
+      startRealtimeFeed();
+    } else {
+      alert('You do not have permission to view this page.');
+      // redirect or hide content
+    }
+  }
+});
+
 
   // ===== Refs =====
   const totalSalesEl=document.getElementById('totalSales');

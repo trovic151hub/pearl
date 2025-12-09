@@ -247,56 +247,44 @@
 
 <script>
 (function(){
-  // ---------- CONFIGS (reuse from homepage) ----------
-  const userFirebaseConfig = {
-    apiKey: "AIzaSyAw3H8R1hlnURjF3Nw66uLIHLRm60ZOfB0",
-    authDomain: "e-commerce-project-9d5fc.firebaseapp.com",
-    projectId: "e-commerce-project-9d5fc",
-    storageBucket: "e-commerce-project-9d5fc.appspot.com",
-    messagingSenderId: "170026324556",
-    appId: "1:170026324556:web:cdae7d84eab13eecd21ae9"
-  };
-
-  const adminFirebaseConfig = {
-    apiKey: "AIzaSyAL-VE8puSjlcVwXPj_H-LBz1JXS2Iz4vc",
-    authDomain: "e-commerce-admin-auth.firebaseapp.com",
-    projectId: "e-commerce-admin-auth",
-    storageBucket: "e-commerce-admin-auth.firebasestorage.app",
-    messagingSenderId: "816965536848",
-    appId: "1:816965536848:web:5ea18f3227f1ae63911555"
+  // ---------- CONFIGS ----------
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdTPmpaIPWSDWOmR-fXgvAb7hoxZUawcc",
+    authDomain: "e-commerce-39c74.firebaseapp.com",
+    projectId: "e-commerce-39c74",
+    storageBucket: "e-commerce-39c74.firebasestorage.app",
+    messagingSenderId: "863375033754",
+    appId: "1:863375033754:web:7ba248c8dbb1566c83e623"
   };
 
   // ---------- INIT APPS ----------
   let userApp;
   if (!firebase.apps.length) {
-    userApp = firebase.initializeApp(userFirebaseConfig);
+    userApp = firebase.initializeApp(firebaseConfig);
   } else {
-    try { userApp = firebase.app(); } catch { userApp = firebase.initializeApp(userFirebaseConfig, "UserApp"); }
+    try { userApp = firebase.app(); } catch { userApp = firebase.initializeApp(firebaseConfig, "UserApp"); }
   }
   const userAuth = userApp.auth();
   const userDb = userApp.firestore();
 
-  const existingAdminApp = firebase.apps.find(a => a.name === "AdminApp");
-  const adminApp = existingAdminApp || firebase.initializeApp(adminFirebaseConfig, "AdminApp");
+  const adminApp = firebase.apps.find(a => a.name === "AdminApp") || firebase.initializeApp(firebaseConfig, "AdminApp");
   const adminDb = adminApp.firestore();
 
   // ---------- UI helper ----------
   function showNotification(message, type = "info", duration = 3000) {
-    const container = document.getElementById("notification-container");
-    if (!container) { alert(message); return; }
+    const container = document.getElementById("notification-container") || document.body;
     const div = document.createElement("div");
     div.textContent = message;
-    div.className = "px-4 py-2 rounded shadow text-white fixed top-2 right-[45%] transition-transform transform opacity-0";
-    if (type === "success") div.classList.add("bg-green-500");
-    else if (type === "error") div.classList.add("bg-red-500");
-    else if (type === "warning") div.classList.add("bg-yellow-500","text-black");
+    div.className = `px-4 py-2 rounded shadow text-white fixed top-2 right-[45%] transition-transform transform opacity-0`;
+    if(type==="success") div.classList.add("bg-green-500");
+    else if(type==="error") div.classList.add("bg-red-500");
+    else if(type==="warning") div.classList.add("bg-yellow-500","text-black");
     else div.classList.add("bg-blue-500");
     container.appendChild(div);
     setTimeout(()=> div.classList.add("opacity-100"), 10);
-    setTimeout(()=> { div.classList.remove("opacity-100"); setTimeout(()=> div.remove(), 300); }, duration);
+    setTimeout(()=> { div.classList.remove("opacity-100"); setTimeout(()=> div.remove(),300); }, duration);
   }
 
-  // ---------- Spinner helper for buttons ----------
   function showButtonSpinner(button, show){
     if(!button) return;
     let spinner = button.querySelector(".btn-spinner");
@@ -315,9 +303,7 @@
   }
 
   // ---------- State ----------
-  let allProducts = [];
-  let filteredProducts = [];
-  let visibleCount = 0;
+  let allProducts = [], filteredProducts = [], visibleCount = 0;
   const PAGE_SIZE = 8;
 
   // DOM refs
@@ -333,13 +319,13 @@
 
   // ---------- Fetch products ----------
   async function fetchAllProducts(){
-    try {
-      document.getElementById("skeletonContainer").classList.remove("hidden");
+    try{
+      document.getElementById("skeletonContainer")?.classList.remove("hidden");
       const snap = await adminDb.collection("products").get();
-      allProducts = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
-      document.getElementById("skeletonContainer").classList.add("hidden");
+      allProducts = snap.docs.map(d => ({ id: d.id, ...(d.data()||{}) }));
+      document.getElementById("skeletonContainer")?.classList.add("hidden");
       applyFilters();
-    } catch(err){ console.error(err); }
+    }catch(err){ console.error(err); }
   }
 
   // ---------- Filtering / Sorting ----------
@@ -349,17 +335,17 @@
     const sort = priceSort?.value || "default";
 
     filteredProducts = allProducts.filter(p => {
-      const matchCat = cat === "All" || p.category === cat;
+      const matchCat = cat==="All" || p.category===cat;
       const matchQ = !q || p.name?.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q);
       return matchCat && matchQ;
     });
 
     if(filteredProducts.length===0){
-      productGrid.innerHTML = "";
-      document.getElementById("noResults").classList.remove("hidden");
+      productGrid.innerHTML="";
+      document.getElementById("noResults")?.classList.remove("hidden");
       loadMoreBtn?.classList.add("hidden");
       return;
-    } else { document.getElementById("noResults").classList.add("hidden"); }
+    } else document.getElementById("noResults")?.classList.add("hidden");
 
     if(sort==="asc") filteredProducts.sort((a,b)=>a.price-b.price);
     if(sort==="desc") filteredProducts.sort((a,b)=>b.price-a.price);
@@ -372,7 +358,7 @@
   // ---------- Render ----------
   function createProductCard(product){
     const wrapper = document.createElement("div");
-    wrapper.className = "border rounded-xl p-4 text-center shadow";
+    wrapper.className="border rounded-xl p-4 text-center shadow";
 
     const img = document.createElement("img");
     img.src = product.image||"https://via.placeholder.com/200";
@@ -391,14 +377,12 @@
     actions.className="mt-2 space-x-2 flex justify-center";
 
     const viewBtn = document.createElement("button");
-    // viewBtn.className="text-sm px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600";
-    viewBtn.className = "text-sm px-3 py-1 sm:px-2 sm:py-0.5 bg-blue-500 text-white rounded hover:bg-blue-600";
+    viewBtn.className="text-sm px-3 py-1 sm:px-2 sm:py-0.5 bg-blue-500 text-white rounded hover:bg-blue-600";
     viewBtn.textContent="View";
-    viewBtn.onclick=()=>openProductModal(product.id);
+    viewBtn.onclick = ()=>openProductModal(product.id);
 
     const addBtn = document.createElement("button");
-    // addBtn.className="text-sm px-3 py-1 bg-pink-600 text-white rounded hover:bg-pink-700";
-    addBtn.className = "text-sm px-3 py-1 sm:px-1 sm:py-0.5 bg-pink-600 text-white rounded hover:bg-pink-700";
+    addBtn.className="text-sm px-3 py-1 sm:px-1 sm:py-0.5 bg-pink-600 text-white rounded hover:bg-pink-700";
     addBtn.textContent="Add to Cart";
     addBtn.onclick = async () => {
       showButtonSpinner(addBtn,true);
@@ -426,14 +410,9 @@
   }
 
   function showLoadMoreSpinner(show){
-    if(!spinner || !loadMoreText) return;
-    if(show){
-      spinner.classList.remove("hidden");
-      loadMoreText.textContent="Loading...";
-    } else {
-      spinner.classList.add("hidden");
-      loadMoreText.textContent="Load More";
-    }
+    if(!loadMoreText) return;
+    if(show) loadMoreText.textContent="Loading...";
+    else loadMoreText.textContent="Load More";
   }
 
   // ---------- Modal ----------
@@ -466,19 +445,17 @@
 
     document.getElementById("closeModalBtn").onclick = ()=>productModal.classList.add("hidden");
 
-    const modalAddBtn = document.getElementById("modalAddToCartBtn");
-    modalAddBtn.onclick = async ()=>{
-      showButtonSpinner(modalAddBtn,true);
+    document.getElementById("modalAddToCartBtn").onclick = async ()=>{
+      showButtonSpinner(document.getElementById("modalAddToCartBtn"),true);
       await addToCartFromPage(product);
-      showButtonSpinner(modalAddBtn,false);
+      showButtonSpinner(document.getElementById("modalAddToCartBtn"),false);
       productModal.classList.add("hidden");
     };
 
-    const buyNowBtn = document.getElementById("buyNowBtn");
-    buyNowBtn.onclick = async ()=>{
-      showButtonSpinner(buyNowBtn,true);
+    document.getElementById("buyNowBtn").onclick = async ()=>{
+      showButtonSpinner(document.getElementById("buyNowBtn"),true);
       await addToCartFromPage(product);
-      showButtonSpinner(buyNowBtn,false);
+      showButtonSpinner(document.getElementById("buyNowBtn"),false);
       window.location.href="cart.html";
     };
   }
@@ -494,21 +471,26 @@
       if(typeof window.openLoginModal==="function") window.openLoginModal();
       return;
     }
+
     const uid = userAuth.currentUser.uid;
     const cartDocRef = userDb.collection("carts").doc(uid);
     const itemsRef = cartDocRef.collection("items");
+
     try{
       const cartSnap = await cartDocRef.get();
       if(!cartSnap.exists) await cartDocRef.set({ createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+
       const q = await itemsRef.where("id","==",product.id).get();
       if(!q.empty) await q.docs[0].ref.update({ quantity: firebase.firestore.FieldValue.increment(1) });
       else await itemsRef.add({
-        id:product.id,
-        name:product.name,
-        price:product.price,
-        image:product.image||"https://via.placeholder.com/150",
-        quantity:1
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image || "https://via.placeholder.com/150",
+        quantity: 1,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
+
       showNotification("Added to cart","success");
     } catch(err){ console.error(err); showNotification("Failed to add to cart","error"); }
   }
@@ -533,10 +515,12 @@
   // ---------- Events ----------
   categoryFilter?.addEventListener("change",applyFilters);
   priceSort?.addEventListener("change",applyFilters);
-
   if(searchInput){
     let debounce;
-    searchInput.addEventListener("input",()=>{ clearTimeout(debounce); debounce=setTimeout(()=>applyFilters(),300); });
+    searchInput.addEventListener("input",()=>{
+      clearTimeout(debounce);
+      debounce=setTimeout(()=>applyFilters(),300);
+    });
   }
 
   loadMoreBtn?.addEventListener("click",async ()=>{
